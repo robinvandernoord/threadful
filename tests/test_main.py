@@ -26,9 +26,9 @@ def fails(wait: N) -> N:
 
 def test_threading():
     promise = slow(0.5)
-    assert promise.result().is_err
+    assert promise.result().is_err()
     time.sleep(1)
-    assert promise.result().is_ok
+    assert promise.result().is_ok()
     assert promise.result().unwrap() == 0.5
 
 
@@ -46,7 +46,7 @@ def test_join():
 def test_error():
     promise = fails(1)
 
-    assert promise.result().is_err
+    assert promise.result().is_err()
     print(promise.result().unwrap_err())
 
     with pytest.raises(ValueError):

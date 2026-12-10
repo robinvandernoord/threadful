@@ -102,6 +102,14 @@ def toggle_cursor(enabled: bool = True) -> typing.Generator[None, None, None]:
 T_Text: typing.TypeAlias = str | typing.Callable[[], str]
 
 
+def _resolve_text(text: T_Text) -> str:
+    """
+    Get the current text: either the plain string or the result of the callback.
+    """
+    # the cast is for type checkers, which can not narrow `str | Callable` via callable()
+    return typing.cast(str, text() if callable(text) else text)
+
+
 @threadify
 def _animate_threaded(
     thread: ThreadWithReturn[T],
@@ -149,12 +157,12 @@ def _animate(
     idx = 0
     while not thread.is_done():
         idx += 1
-        _text = text() if callable(text) else text
+        _text = _resolve_text(text)
         _print(animation[idx % len(animation)], " ", _text)
         time.sleep(speed)
 
     # print enough spaces to clear text:
-    _text = text() if callable(text) else text
+    _text = _resolve_text(text)
 
     if clear_with:
         _print(clear_with, " ", _text, "\n")
@@ -199,12 +207,12 @@ def _log(
         previous = new
 
     while not thread.is_done():
-        _text = text() if callable(text) else text
+        _text = _resolve_text(text)
         if _text != previous:
             emit(_text)
         time.sleep(speed)
 
-    _text = text() if callable(text) else text
+    _text = _resolve_text(text)
 
     if clear_with:
         # the marker itself is new information, so always emit the closing line
