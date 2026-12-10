@@ -7,9 +7,9 @@ import functools
 import threading
 import typing
 from copy import copy
+from typing import Self
 
 from result import Err, Ok, Result
-from typing_extensions import Self
 
 P = typing.ParamSpec("P")
 R = typing.TypeVar("R")
@@ -23,9 +23,9 @@ class ThreadWithReturn(typing.Generic[R], threading.Thread):
         which changes the return type of function() -> T into function() -> ThreadWithReturn[T]
     """
 
-    _target: typing.Callable[P, R]
-    _args: P.args
-    _kwargs: P.kwargs
+    _target: typing.Callable[..., R]
+    _args: tuple[typing.Any, ...]
+    _kwargs: dict[str, typing.Any]
     _return: R | Exception
     _callbacks: list[typing.Callable[[R], R]]
     _catch: list[typing.Callable[[Exception | R], Exception | R]]
@@ -201,7 +201,7 @@ def thread(
             and then returns the return value or raises an exception (if raised in the thread)
     """
     if my_function is None:
-        return thread
+        return thread  # ty: ignore[invalid-explicit-return] - the overloads describe this better
 
     @functools.wraps(my_function)
     def wraps(*a: P.args, **kw: P.kwargs) -> ThreadWithReturn[R]:
@@ -224,7 +224,8 @@ def join_all_results(*threads: ThreadWithReturn[R]) -> tuple[Result[R, Exception
         tuple[Result[R, Exception], ...]: A tuple containing `Result` objects for each thread,
         where each result represents the success or error outcome of the thread.
     """
-    return tuple(_.result(wait=True) for _ in threads)
+    # with wait=True the thread is done, so the 'not ready yet' Err(None) can not happen here.
+    return typing.cast(tuple[Result[R, Exception], ...], tuple(_.result(wait=True) for _ in threads))
 
 
 def join_all_or_raise(*threads: ThreadWithReturn[R]) -> tuple[R, ...]:
