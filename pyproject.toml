@@ -9,6 +9,7 @@ readme = "README.md"
 version = "0.6.1"
 requires-python = ">=3.12"
 license = "MIT"
+license-files = ["LICENSE"]
 keywords = []
 authors = [
     { name = "Robin van der Noord", email = "robinvandernoord@gmail.com" },
@@ -38,6 +39,15 @@ dev = [
     "su6[all]",
     "pytest-mypy-testing",
     "edwh",
+]
+
+[dependency-groups]
+# what CI (.github/workflows/checks.yml) and `uv sync` install
+dev = [
+    "pytest",
+    "ruff",
+    "ty",
+    "vommit>=0.10,<1",
 ]
 
 [project.urls]
@@ -142,9 +152,13 @@ strict = true
 exclude = ["venv", ".bak"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py312"
 line-length = 120
-extend-exclude = ["*.bak/", "venv*/"]
+extend-exclude = ["*.bak/", "venv*/", "tests/"]
+
+[tool.ty.rules]
+# the overloads of `thread` have a body on purpose, as reference for the return type
+useless-overload-body = "ignore"
 
 [tool.ruff.lint]
 select = [
